@@ -39,7 +39,7 @@ As we eplained previously, we use the Beyer-Hardwick method to solve edges. The 
 - We will now treat the problem of inverted edges, if there was one inverted edge at the start of the solve, the buffer is neccessarily inverted at the end. If there was more than one edge inverted at the start, it depends on the case.
 - The goal is to bring inverted edges on the top face and apply algorithm that invert edges
 - If an inverted edge is already on the top face we don't touch it.
-- If the edge is on the rest of the cube, we check what place on the top face are free and we apply moves to bring it there.
+- If an inverted edge is on the rest of the cube, we check what places on the top face are free and we apply moves to bring it there.
 - Depending on the number of edges and where they areplaced, we use different algortihm (algorithm that invert two edges facing each other, algortihm that invert two edges next to each other ...)
 - When all edges are inverted:
 
@@ -47,7 +47,7 @@ As we eplained previously, we use the Beyer-Hardwick method to solve edges. The 
 
 ### Pre-solve moves
 
-The previous method gave us way faster solves (80-100 moves) but we wanted to be faster. Our algorithm is not perfect and due to how it's coded (always checking for corners in the same order...), a slight change at the start of the solve can make a big difference afterward. So we thought about testing a combination of 2 moves before solving it to see the impact it would have on the rest of the solve. Thus, we test all combinations of 2 moves before solving the cube and we keep the sorther solution (taking in count pre-solve moves of course). Hence we are solving 262 cubes, as it was pretty fast to solve one cube, doing this was not a problem.
+The previous method gave us way faster solves (80-100 moves) but we wanted to be faster. Our algorithm is not perfect and due to how it's coded (always checking for corners in the same order...), a slight change at the start of the solve can make a big difference afterward. So we thought about testing a combination of 2 moves before solving it to see the impact it would have on the rest of the solve. Thus, we test all combinations of 2 moves before solving the cube and we keep the shortest solution (taking in count pre-solve moves of course). Hence we are solving 262 cubes, as it was pretty fast to solve one cube, doing this was not a problem.
 So we do each of those couples before solving the cube and we keep the sortest solve : 
 
 ```
@@ -71,13 +71,11 @@ D' concatened with R, R', R2, L, L', L2, F, F', F2, B, B', B2
 D2 concatened with R, R', R2, L, L', L2, F, F', F2, B, B', B2
 ```
 
-Each solution est also optimized. The principle of our algorithm is to concatenate little algortihm solving cases, it is possible that two moves are cancelling each other (an R followed by and R' etc), so we delete those useless moves from the soluton.
+Each solution is also optimized. The principle of our algorithm is to concatenate little algortihm solving cases, it is possible that two moves are cancelling each other (an R followed by and R' etc), so we delete those useless moves from the soluton.
 
-Regarding of counting moves to know which solution is faster, we are counting all '2 moves as two movements. Our robot is able to turn opposed faces (R and L faces, U and D faces, B and F faces)
+Regarding of counting moves to know which solution is faster, we are counting all '2 moves as two movements. Our robot is able to turn opposed faces (R and L faces, U and D faces, B and F faces) at the same time, it's very interesting because M, S and E moves (which became L'R, F'B and D'U) are very often used in the Beyer-Hardwick method. We can do two movements at the same time, thus RL count as only one movement, R2L count as only two movements etc.
 
-We keep the shortest algorithm counting a '2 move (R2, F2 ...) as 2 moves.
-
-Doing this can be very interesting and bring solves of 65 moves in average.
+Doing this can be very interesting and bring solves of 65 moves in average (normal count of moves, R2 = 1 move etc).
 
 For example, we let our program run for hours searching for the fastest solution it could find, here it is:
 ```
