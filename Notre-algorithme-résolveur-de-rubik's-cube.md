@@ -1,13 +1,17 @@
-Notre première idée était de réoudre le cube comme il est résolu en blind (résolution à l'aveugle) car on n'aurait pas besoin de coder les mouvements pour changer la représentation du cube dans le code. On a seulement besoin d'une représentation du cube mélangé et on aurait pu résoudre le cube. On a codé cette idée avec la méthode Pochmann (méthode basique de blind) mais c'était très lent ( ~300 mouvements pour une résolution), donc on a commencé à se renseigner sur des méthodes de blind plus rapides. On a trouvé la méthode [Beyer-Hardwick](https://www.speedsolving.com/wiki/index.php/Beyer-Hardwick_Method) pour résoudre les arêtes. Elle est très rapide, on a donc décidé de l'utiliser. Ensuite, Lucas a eu la brillante idée que l'on a un avantage sur les speedcubers en blind : on peut modifier la représentation du cube dans notre "tête" (c'est-à-dire le programme pour nous). On avait donc besoin de la méthode la plus rapide pour résoudre les coins, il a de nouveau eu une idée brillante : résoudre les coins d'un 3x3x3 revient à résoudre un 2x2x2 ! On a donc décidé d'utiliser la méthode [Orthega](https://www.speedsolving.com/wiki/index.php/Ortega_Method) pour résoudre les coins. Ceci est l'idée principale de notre algorithme, voici des explications plus détaillées :
+### Voici comment fonctionne notre algortihme résolvant des rubik's cube.
+
+Notre première idée était de réoudre le cube comme il est résolu en blind (résolution à l'aveugle) car on n'aurait pas besoin de coder les mouvements pour changer la représentation du cube dans le code. On aurait seulement eu besoin d'une représentation du cube mélangé et on aurait pu résoudre le cube. On a codé cette idée avec la méthode Pochmann (méthode basique de blind) mais c'était très lent ( ~300 mouvements pour une résolution), donc on a commencé à se renseigner sur des méthodes de blind plus rapides. On a trouvé la méthode [Beyer-Hardwick](https://www.speedsolving.com/wiki/index.php/Beyer-Hardwick_Method) pour résoudre les arêtes. Elle est très rapide, on a donc décidé de l'utiliser. Ensuite, Lucas a eu la brillante idée que l'on a un avantage sur les speedcubers en blind : on peut modifier la représentation du cube dans notre "tête" (c'est-à-dire le programme pour nous). On revenait sur notre première décision de ne coder aucune mouvements mais cela était nécessaire pour aller plus vite. On avait donc besoin de la méthode la plus rapide pour résoudre les coins. Il a de nouveau eu une idée brillante : résoudre les coins d'un 3x3x3 revient à résoudre un 2x2x2 ! On a donc décidé d'utiliser la méthode [Orthega](https://www.speedsolving.com/wiki/index.php/Ortega_Method) pour résoudre les coins. Ceci est l'idée principale de notre algorithme, voici des explications plus détaillées :
+
+**N'oubliez pas que ce n'est absolument pas la méthode la plus rapide pour résoudre un cube, c'est seulement la méthode la plus simple pour nous avec nos connaissances basiques en programmation.**
 
 ### Première étape : résoudre les coins
 
-Comme nous avons expliqué, nous résolvons les coins en utilisant la méthode Orthega. Le principe est d'amener tous les coins blancs blancs sur la face blanche, tous les coins jaunes sur la face jaune et ensuite il n'y a que 5 cas pour résoudre les coins.
+Comme nous avons expliqué, nous résolvons les coins en utilisant la méthode Orthega. Le principe est d'amener tous les coins blancs sur la face blanche, tous les coins jaunes sur la face jaune et ensuite il n'y a que 5 cas pour résoudre les coins.
 
 - On a choisi de placer les coins blancs en premier.
 - On vérifie s'il y a des coins déjà bien placés.
 - Ensuite, tant que tous les coins blancs ne sont pas bien placés :
-  - On vérifie d'abord si le coin Jaune-Vert-Orange a du blanc.
+  - On vérifie d'abord si le coin Jaune-Vert-Orange (appelé JVO dans le programme) a du blanc (c'est-à-dire si l'un de ses "stickers" est blanc).
   - Si oui, on regarde où il y a de la place pour placer le coin sur la face blanche.
     - On réalise les mouvements correspondants pour placer le coin sur la face blanche avec son sticker blanc sur la face blanche.
   - Sinon, on regarde un autre coin jusqu'à trouver un coin possédant du blanc et on répète les étapes précédentes.
@@ -21,18 +25,20 @@ Les coins sont maintenant résolus !
 
 ### Seconde étape : résoudre les arêtes
 
-Comme nous avons précédemment expliqué, on utilise la méthode Beyer-Hardwick pour résoudre les arêtes. Le principe est d'utiliser une arête en tant que buffer, regarder où cette arête doit aller ensuite regarder quelle arête est à cet emplacement et on regarde où elle doit aller. Chaque combinaison de 2 arêtes (car même si on regarde 3 arêtes, on ne place que celle à la place du buffer, la première, et celle présente à la place de la précédente) est référencée donc on a juste à appliquer les mouvements correspondants et la première arête (celle à la place du buffer), et la deuxième (celle à l'emplacement de la première) seront envoyés dans leur emplacement. On continue ce procédé jusqu'à que le cube soit résolu.
+Comme nous avons précédemment expliqué, on utilise la méthode Beyer-Hardwick pour résoudre les arêtes. Le principe est d'utiliser une arête en tant que buffer, regarder où cette arête doit aller ensuite regarder quelle arête est à cet emplacement et on regarde où elle doit aller. Chaque combinaison de 2 arêtes (car même si on regarde 3 arêtes, on ne place que celle à la place du buffer, la première, et celle présente à la place de la précédente) est référencée donc on a juste à appliquer les mouvements correspondants et la première arête (celle à la place du buffer), et la deuxième (celle à l'emplacement de la première) seront envoyés dans leur emplacement. On continue ce procédé jusqu'à ce que le cube soit résolu.
 
 - On regarde premièrement s'il y a déjà des arêtes bien placées.
-- On regarde s'il y a des arêtes inverséess (arêtes à leur emplacement mais retournées sur elles-mêmes), on les résoudra plus tard.
+- On regarde s'il y a des arêtes inversées (arêtes à leur emplacement mais retournées sur elles-mêmes), on les résoudra plus tard.
 - On regarde l'arête présente dans l'emplacement du buffer (emplacement de l'arête BLEUE-ROUGE).
-  - Si l'arête est le buffer (arête BLEUE-ROUGE), on trouve deux emplacements libres (emplacements où ce n'est pas la bonne arête présente à cet endroit) et on applique l'algorithme correspondant pour ramener une nouvelle arête à la place du buffer.
-  - Si l'arête n'est pas le buffer, c'est un cas normal and on regarde où cette arête doit aller, où l'arête présente à cette endroit doit aller et on applique l'algorithme correspondant.
+  - Si l'arête est le buffer (arête BLEUE-ROUGE), on trouve deux emplacements libres (emplacements où ce ne sont pas les bonnes arêtes présentes à cet endroit) et on applique l'algorithme correspondant pour ramener une nouvelle arête à la place du buffer.
+  - Si l'arête n'est pas le buffer, on regarde où cette arête doit aller : 
+    - Si l'arête à cet emplacement est le buffer (arête BLEUE-ROUGE), on trouve un emplacement libre pour cette arête et on applique l'algorithme correspondant qui va envoyer la première arête à sa place, envoyer le buffer à l'emplacement libre et envoyer l'arête à cet emplacement à l'emplacement du buffer.
+    - Si l'arête n'est pas le buffer, c'est un cas normal et on regarde où cette arête doit aller et on applique les mouvements correspondants.
 - On répète ces étapes tant que les arêtes ne sont pas toutes bien placées.
 - On va maintenant traité le problème des arrêtes inversées, s'il y en avait une au début de la résolution, le buffer (arête BLEUE-ROUGE) est forcément inversée à la fin. S'il y en avait plus d'une au début, cela dépend des cas.
-- Le but est d'amener les arêtes inversées sur la face jaune and d'utiliser des algortihmes les inversant ensemble.
-- Si une arête est déjà sur la face jaune, on n'y touche pas.
-- Si une arête est sur le reste du cube, on vérifie quelle emplacement est libre sur la face jaune, et on réalise quelques mouvements pour l'emmener cette face.
+- Le but est d'amener les arêtes inversées sur la face jaune et d'utiliser des algorithmes les inversant ensemble.
+- Si une arête inversée est déjà sur la face jaune, on n'y touche pas.
+- Si une arête inversée est sur le reste du cube, on vérifie quel emplacement est libre sur la face jaune, et on réalise quelques mouvements pour l'emmener à cette emplacement.
 - Selon le nombre d'arêtes inversées et où elles sont placées, on utilise différents algorithmes (algorithme inversant deux arêtes face à face, algorithme inversant deux arêtes côte à côte ...)
 - Quand toutes les arêtes sont inversés :
 
@@ -40,7 +46,7 @@ Comme nous avons précédemment expliqué, on utilise la méthode Beyer-Hardwick
 
 ### Mouvements pré-résolution
 
-La méthode précédente donnait des résultats bien plus rapide (80-100 mouvements par résolution) mais on voulait être plus rapide. Notre algorithme n'est pas parfait est dû à la facon avec laquelle il est codé (roujours regarder les coins dans le même ordre ...), un léger changement au début de la résolution peut avoir une diff&rence énorme plus tard. On a donc pensé à tester une combinaison de 2 mouvements avant de résoudre le cube pour voir l'impact que ça aurait sur le reste de la résolution. On teste ainsi toutes les combinaisons de 2 mouvements possibles avant de résoudre le cube et on garde la résolution la plus courte (en prenant en compte les mouvements pré-résolution bien sûr). On résout donc 262 cubes, comme résoudre un cube est assez rapide, ce n'est pas un problème.
+La méthode précédente donnait des résultats bien plus rapides (80-100 mouvements par résolution) mais on voulait être plus rapide. Notre algorithme n'est pas parfait est dû à la façon avec laquelle il est codé (toujours regarder les coins dans le même ordre ...), un léger changement au début de la résolution peut avoir une différence énorme plus tard. On a donc pensé à tester une combinaison de 2 mouvements avant de résoudre le cube pour voir l'impact que ça aurait sur le reste de la résolution. On teste ainsi toutes les combinaisons de 2 mouvements possibles avant de résoudre le cube et on garde la résolution la plus courte (en prenant en compte les mouvements pré-résolution bien sûr). On résout donc 262 cubes, comme résoudre un cube est assez rapide, ce n'est pas un problème.
 On applique donc chacun de ses couples de mouvements avant de résoudre le cube et on garde la résolution la plus courte :
 
 ```
